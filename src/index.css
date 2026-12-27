@@ -1,0 +1,10 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101f32;
+  --color-navy: #172b42;
+  --color-gold: #c6a56a;
+  --color-gold-dark: #b47b00;
+  --color-cream: #f8fafc;
+}
