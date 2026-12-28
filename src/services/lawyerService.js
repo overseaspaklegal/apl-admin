@@ -3,6 +3,35 @@ import { supabase } from '../lib/supabase'
 
 const PAGE_SIZE = 10
 
+// Reusable secure Edge Function call
+async function callAdminFunction(body) {
+  const { data: { session }, error: sessionError } =
+    await supabase.auth.getSession()
+
+  if (sessionError) throw sessionError
+
+  if (!session?.access_token) {
+    throw new Error(
+      'Admin session not found. Please login again.'
+    )
+  }
+
+  const { data, error } = await supabase.functions.invoke(
+    'admin-manage-lawyer',
+    {
+      body,
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    }
+  )
+
+  if (error) throw error
+  if (data?.error) throw new Error(data.error)
+
+  return data
+}
+
 export const lawyerService = {
   async getLawyers({
     page = 1,
@@ -10,74 +39,53 @@ export const lawyerService = {
     status = 'all',
     membership = 'all',
   } = {}) {
-    const from = (page - 1) * PAGE_SIZE
-    const to = from + PAGE_SIZE - 1
-
-    let query = supabase
-      .from('lawyers')
-      .select(`
-        id,
-        user_id,
-        name,
-        email,
-        cnic_no,
-        apl_id,
-        membership_tier,
-        status,
-        whatsapp_number,
-        avatar_url,
-        is_profile_complete
-      `, { count: 'exact' })
-
-    if (search.trim()) {
-      const term = search.trim().replace(/[,%()]/g, '')
-      query = query.or(
-        `name.ilike.%${term}%,apl_id.ilike.%${term}%`
-      )
-    }
-
-    if (status !== 'all') {
-      query = query.eq('status', status)
-    }
-
-    if (membership !== 'all') {
-      query = query.eq('membership_tier', membership)
-    }
-
-    const { data, error, count } = await query
-      .order('created_at', { ascending: false })
-      .range(from, to)
-
-    if (error) throw error
+    const data = await callAdminFunction({
+      action: 'list_lawyers',
+      page,
+      search,
+      status,
+      membership,
+    })
 
     return {
-      lawyers: data || [],
-      totalCount: count || 0,
-      totalPages: Math.ceil((count || 0) / PAGE_SIZE),
+      lawyers: data?.lawyers || [],
+      totalCount: data?.totalCount || 0,
+      totalPages: data?.totalPages || 0,
     }
   },
 
   async getLawyerById(id) {
-    const { data, error } = await supabase
-      .from('lawyers')
-      .select('*')
-      .eq('id', id)
-      .single()
+    const data = await callAdminFunction({
+      action: 'get_lawyer',
+      lawyerId: id,
+    })
 
-    if (error) throw error
-
-    return data
+    return data.lawyer
   },
 
   async getLawyerDocuments(lawyerId) {
-    const { data, error } = await supabase
-      .from('lawyer_documents')
-      .select('*')
-      .eq('lawyer_id', lawyerId)
-      .order('created_at', { ascending: false })
+    const data = await callAdminFunction({
+      action: 'get_documents',
+      lawyerId: lawyerId,
+    })
 
-    if (error) throw error
+    return data.documents || []
+  },
 
-    return data || []
+  async updateLawyerStatus(id, status) {
+    const data = await callAdminFunction({
+      action: 'update_status',
+      lawyerId: id,
+      status,
+    })
+
+    return data.lawyer
+  },
+
+  async deleteLawyer(id) {
+    return await callAdminFunction({
+      action: 'delete',
+      lawyerId: id,
+    })
   },
 }

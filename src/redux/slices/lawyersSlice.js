@@ -29,6 +29,29 @@ export const fetchLawyerDetails = createAsyncThunk(
   }
 )
 
+export const updateLawyerStatus = createAsyncThunk(
+  'lawyers/updateLawyerStatus',
+  async ({ id, status }, { rejectWithValue }) => {
+    try {
+      return await lawyerService.updateLawyerStatus(id, status)
+    } catch (error) {
+      return rejectWithValue(error.message)
+    }
+  }
+)
+
+export const deleteLawyer = createAsyncThunk(
+  'lawyers/deleteLawyer',
+  async (id, { rejectWithValue }) => {
+    try {
+      await lawyerService.deleteLawyer(id)
+      return id
+    } catch (error) {
+      return rejectWithValue(error.message)
+    }
+  }
+)
+
 const lawyersSlice = createSlice({
   name: 'lawyers',
 
@@ -40,6 +63,9 @@ const lawyersSlice = createSlice({
     totalPages: 0,
     loading: false,
     detailsLoading: false,
+    statusUpdating: false,
+    deleting: false,
+    actionError: null,
     error: null,
   },
 
@@ -47,6 +73,7 @@ const lawyersSlice = createSlice({
     clearLawyerDetails: (state) => {
       state.selectedLawyer = null
       state.documents = []
+      state.actionError = null
     },
   },
 
@@ -79,6 +106,43 @@ const lawyersSlice = createSlice({
       .addCase(fetchLawyerDetails.rejected, (state, action) => {
         state.detailsLoading = false
         state.error = action.payload
+      })
+
+      .addCase(updateLawyerStatus.pending, (state) => {
+        state.statusUpdating = true
+        state.actionError = null
+      })
+      .addCase(updateLawyerStatus.fulfilled, (state, action) => {
+        state.statusUpdating = false
+        state.selectedLawyer = action.payload
+
+        state.lawyers = state.lawyers.map((lawyer) =>
+          lawyer.id === action.payload.id
+            ? { ...lawyer, status: action.payload.status }
+            : lawyer
+        )
+      })
+      .addCase(updateLawyerStatus.rejected, (state, action) => {
+        state.statusUpdating = false
+        state.actionError = action.payload
+      })
+
+      .addCase(deleteLawyer.pending, (state) => {
+        state.deleting = true
+        state.actionError = null
+      })
+      .addCase(deleteLawyer.fulfilled, (state, action) => {
+        state.deleting = false
+        state.lawyers = state.lawyers.filter(
+          (lawyer) => lawyer.id !== action.payload
+        )
+        state.totalCount = Math.max(0, state.totalCount - 1)
+        state.selectedLawyer = null
+        state.documents = []
+      })
+      .addCase(deleteLawyer.rejected, (state, action) => {
+        state.deleting = false
+        state.actionError = action.payload
       })
   },
 })
