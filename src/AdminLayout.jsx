@@ -1,6 +1,6 @@
 
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Users, LogOut } from 'lucide-react'
+import { LayoutDashboard, Users, Receipt, UserRoundSearch, LogOut } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 export default function AdminLayout() {
@@ -12,10 +12,9 @@ export default function AdminLayout() {
   }
 
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-lg px-4 py-3 transition ${
-      isActive
-        ? 'bg-gold text-ink font-semibold'
-        : 'text-gray-300 hover:bg-white/10'
+    `flex items-center gap-3 rounded-lg px-4 py-3 transition ${isActive
+      ? 'bg-gold text-ink font-semibold'
+      : 'text-gray-300 hover:bg-white/10'
     }`
 
   return (
@@ -33,6 +32,15 @@ export default function AdminLayout() {
           <NavLink to="/lawyers" className={linkClass}>
             <Users size={19} /> Lawyers
           </NavLink>
+
+          <NavLink to="/leads" className={linkClass}>
+            <UserRoundSearch size={19} /> Leads
+          </NavLink>
+
+          <NavLink to="/transactions" className={linkClass}>
+            <Receipt size={19} /> Transactions
+          </NavLink>
+
         </nav>
 
         <button
