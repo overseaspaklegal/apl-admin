@@ -141,6 +141,15 @@ export default function LawyerDetails() {
         <InfoItem label="Profile Complete" value={lawyer.is_profile_complete ? 'Yes' : 'No'} />
       </DetailSection>
 
+
+      {/* Membership */}
+      <DetailSection title="Membership Information">
+        <InfoItem label="Membership Plan" value={lawyer.membership_tier} />
+        <InfoItem label="Subscription Started" value={lawyer.subscription_started_at ? new Date(lawyer.subscription_started_at).toLocaleDateString() : null} />
+        <InfoItem label="Subscription Expires" value={lawyer.subscription_expires_at ? new Date(lawyer.subscription_expires_at).toLocaleDateString() : null} />
+        <InfoItem label="Gold Activated At" value={lawyer.gold_activated_at ? new Date(lawyer.gold_activated_at).toLocaleDateString() : null} />
+      </DetailSection>
+
       {/* Professional Information */}
       <DetailSection title="Professional Information">
         <InfoItem label="Court Type" value={lawyer.court_type} />
@@ -149,8 +158,6 @@ export default function LawyerDetails() {
         <InfoItem label="Practicing Since" value={lawyer.practicing_since} />
         <InfoItem label="Total Experience" value={lawyer.total_experience_years ? `${lawyer.total_experience_years} Years` : null} />
         <InfoItem label="Primary Category" value={lawyer.category} />
-        <InfoItem label="Cities" value={lawyer.cities} />
-        <InfoItem label="Practice Categories" value={lawyer.categories} />
         <InfoItem label="Languages" value={lawyer.languages} />
         <InfoItem label="Chamber Address" value={lawyer.chamber_address} />
       </DetailSection>
@@ -164,24 +171,47 @@ export default function LawyerDetails() {
 
       {/* Education */}
       <DetailSection title="Education">
+        <div className="sm:col-span-2 lg:col-span-3 space-y-2">
+          {lawyer.education?.map((item, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-gray-200 p-3"
+            >
+              <InfoItem label="Degree" value={item.degree} />
+              <InfoItem label="Institution" value={item.institution} />
+              <InfoItem label="Year" value={item.year} />
+            </div>
+          ))}
+        </div>
+      </DetailSection>
+
+      {/* Practice categories */}
+      <DetailSection title="Practice Categories">
         <div className="sm:col-span-2 lg:col-span-3">
-          <InfoItem label="Education History" value={lawyer.education} />
+          <InfoItem label="Practice areas" value={lawyer.categories} />
+        </div>
+      </DetailSection>
+      {/* Practice citeis */}
+      <DetailSection title="Practice Cities">
+        <div className="sm:col-span-2 lg:col-span-3">
+          <InfoItem label="Practice cities" value={lawyer.cities} />
         </div>
       </DetailSection>
 
       {/* Experience */}
       <DetailSection title="Experience History">
-        <div className="sm:col-span-2 lg:col-span-3">
-          <InfoItem label="Professional Experience" value={lawyer.experience_history} />
+        <div className="sm:col-span-2 lg:col-span-3 space-y-2">
+          {lawyer.experience_history?.map((item, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-lg border border-gray-200 p-3"
+            >
+              <InfoItem label="Role" value={item.role} />
+              <InfoItem label="Court" value={item.court} />
+              <InfoItem label="Years of Experience" value={item.years} />
+            </div>
+          ))}
         </div>
-      </DetailSection>
-
-      {/* Membership */}
-      <DetailSection title="Membership Information">
-        <InfoItem label="Membership Plan" value={lawyer.membership_tier} />
-        <InfoItem label="Subscription Started" value={lawyer.subscription_started_at ? new Date(lawyer.subscription_started_at).toLocaleDateString() : null} />
-        <InfoItem label="Subscription Expires" value={lawyer.subscription_expires_at ? new Date(lawyer.subscription_expires_at).toLocaleDateString() : null} />
-        <InfoItem label="Gold Activated At" value={lawyer.gold_activated_at ? new Date(lawyer.gold_activated_at).toLocaleDateString() : null} />
       </DetailSection>
 
       {/* Documents */}
